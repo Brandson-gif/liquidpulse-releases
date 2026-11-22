@@ -1,0 +1,22 @@
+name: Publish uploaded LiquidPulse
+on:
+  push:
+    branches: [main]
+    paths: ['incoming/LiquidPulse-V1-External.exe']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: liquidpulse-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify upload and publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/scripts/Publish-Uploaded.ps1 -Repository $env:GITHUB_REPOSITORY -Commit $env:GITHUB_SHA
